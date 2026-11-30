@@ -4,11 +4,11 @@
 
 A modern TUI-based PostgreSQL monitoring tool built with Go and [Bubble Tea](https://github.com/charmbracelet/bubbletea). Inspired by the classic PgAdmin interface, designed for terminal lovers.
 
-![Made with VHS](https://vhs.charm.sh/vhs-5cK5mfgMlRZXM2f5elnpfs.gif)
+![psq demo: Home dashboard, lock tree and Statements tab](demo.gif)
 
 ## Features
 
-- **Home dashboard**: connection states, transactions/sec, cache hit ratio, replication lag and blocked queries at a glance
+- **Home dashboard**: connections against `max_connections`, a live transactions/sec chart, cache hit ratio (heap and index), per-standby replication lag, blocked queries with their root blocker, and the longest open transaction
 - **Active sessions**: live view of every non-idle session, with terminate/cancel, sort and filter
 - **Lock tree**: see who is blocking whom, with root blockers first and their waiters nested underneath
 - **Statements**: the top `pg_stat_statements` entries over the last 10s, 1m or 5m, instead of totals since the last reset

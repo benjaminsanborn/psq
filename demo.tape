@@ -57,30 +57,46 @@
 
 Output demo.gif
 
-Require echo
+# Record against a throwaway local database, not a real one: point HOME at a
+# directory whose .pg_service.conf has a [prod] service on localhost, and run
+# some load against it (pgbench, idle sessions, a lock wait).
 Require psq
 Set Shell "bash"
-Set FontSize 24 
-Set Width 1200
-Set Height 600
+Set FontSize 18
+Set Width 1400
+Set Height 820
+Set Padding 24
+Set WindowBar Colorful
+Set BorderRadius 10
+Set Theme { "name": "psq", "background": "#0F1218", "foreground": "#C0C5CE", "cursor": "#C0C5CE", "selection": "#2A3040", "black": "#1E2230", "red": "#EF7A6D", "green": "#7DCB6B", "yellow": "#E0AF68", "blue": "#7AA2F7", "magenta": "#BB9AF7", "cyan": "#7DCFFF", "white": "#C0C5CE", "brightBlack": "#4A4F5C", "brightRed": "#EF7A6D", "brightGreen": "#7DCB6B", "brightYellow": "#E0AF68", "brightBlue": "#7AA2F7", "brightMagenta": "#BB9AF7", "brightCyan": "#7DCFFF", "brightWhite": "#E6E9EF" }
 
-Type "psq" 
-Sleep 500ms 
-Enter 
-Sleep 500ms
-Down 
-Sleep 500ms
-Enter 
-Sleep 500ms
-Right 
-Sleep 1s
+# Let the throughput chart fill up off camera
+Hide
+Type "psq prod"
+Enter
+Sleep 40s
+Show
+
+Sleep 5s
+
+# Blocked queries widget -> lock tree
+Type "b"
+Sleep 4s
+Escape
+Sleep 2s
+
+# Statements
+Right
+Sleep 4s
+
+# Fuzzy search the starter queries
 Type "s"
 Sleep 500ms
-Type "Top Queries" 
-Sleep 500ms
-Enter 
-Sleep 500ms
-Down
-Sleep 500ms
-Down
-Sleep 2s
+Type@120ms "tblio"
+Sleep 1s
+Enter
+Sleep 3s
+
+# Back to Home
+Left@150ms 10
+Sleep 4s

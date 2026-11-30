@@ -1,7 +1,6 @@
 psq
 # Added by goreleaser init:
 dist/
-demo.gif
 
 # workspace files
 CLAUDE.md
