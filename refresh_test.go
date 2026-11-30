@@ -119,21 +119,22 @@ func TestHomeDataComputesRateOnMainGoroutine(t *testing.T) {
 	m.querySeq = 1
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	m.Update(homeDataMsg{seq: 1, data: homeData{barChart: "bars", commits: 100, commitsAt: start, commitsOK: true}})
-	m.Update(homeDataMsg{seq: 1, data: homeData{barChart: "bars", commits: 200, commitsAt: start.Add(2 * time.Second), commitsOK: true}})
+	m.Update(homeDataMsg{seq: 1, data: homeData{commits: 100, commitsAt: start, commitsOK: true}})
+	m.Update(homeDataMsg{seq: 1, data: homeData{commits: 200, commitsAt: start.Add(2 * time.Second), commitsOK: true}})
 
+	// The first sample only sets the baseline
 	values := m.sparklineData.Values
-	if len(values) != 2 {
-		t.Fatalf("sparkline has %d points, want 2", len(values))
+	if len(values) != 1 {
+		t.Fatalf("sparkline has %d points, want 1", len(values))
 	}
-	if values[1] != 50 {
-		t.Errorf("commit rate = %v, want 50/s", values[1])
+	if values[0] != 50 {
+		t.Errorf("commit rate = %v, want 50/s", values[0])
 	}
 
 	// A stale refresh must not touch the rate history
 	m.querySeq = 2
 	m.Update(homeDataMsg{seq: 1, data: homeData{commits: 999, commitsAt: start.Add(3 * time.Second), commitsOK: true}})
-	if len(m.sparklineData.Values) != 2 || m.lastCommits != 200 {
+	if len(m.sparklineData.Values) != 1 || m.lastCommits != 200 {
 		t.Error("stale Home data was applied")
 	}
 }

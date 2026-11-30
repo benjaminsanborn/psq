@@ -9,7 +9,6 @@ import (
 
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 	zone "github.com/lrstanley/bubblezone"
 )
 
@@ -444,10 +443,7 @@ func (m *Model) handleWindowSizeMsg(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) 
 	m.height = msg.Height
 
 	if !m.ready {
-		m.viewport = viewport.New(msg.Width, msg.Height)
-		m.viewport.Style = lipgloss.NewStyle().
-			BorderStyle(lipgloss.RoundedBorder()).
-			BorderForeground(lipgloss.Color("62"))
+		m.viewport = viewport.New(msg.Width, msg.Height-footerHeight)
 		m.ready = true
 
 		// Execute first query immediately when ready
@@ -460,7 +456,7 @@ func (m *Model) handleWindowSizeMsg(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) 
 		}
 	} else {
 		m.viewport.Width = msg.Width
-		m.viewport.Height = msg.Height
+		m.viewport.Height = msg.Height - footerHeight
 	}
 
 	m.updateContent()

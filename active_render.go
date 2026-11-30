@@ -9,15 +9,15 @@ import (
 )
 
 var (
-	activeTitleStyle    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("86"))
-	activeHeaderStyle   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#7C3AED"))
-	activeRowStyle      = lipgloss.NewStyle().Foreground(lipgloss.Color("252"))
-	activeBlockerStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("9"))  // root blocker
-	activeBlockedStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("11")) // waiting on a lock
-	activeSelectedStyle = lipgloss.NewStyle().Bold(true).Background(lipgloss.Color("235"))
-	activeDimStyle      = lipgloss.NewStyle().Foreground(lipgloss.Color("240"))
-	activeWarnStyle     = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("9"))
-	activeErrStyle      = lipgloss.NewStyle().Foreground(lipgloss.Color("9"))
+	activeTitleStyle    = lipgloss.NewStyle().Bold(true).Foreground(colBright)
+	activeHeaderStyle   = lipgloss.NewStyle().Bold(true).Foreground(colBlue).Background(colHeaderBg)
+	activeRowStyle      = lipgloss.NewStyle().Foreground(colText)
+	activeBlockerStyle  = lipgloss.NewStyle().Foreground(colRed)  // root blocker
+	activeBlockedStyle  = lipgloss.NewStyle().Foreground(colGold) // waiting on a lock
+	activeSelectedStyle = lipgloss.NewStyle().Bold(true).Background(colSelectBg)
+	activeDimStyle      = lipgloss.NewStyle().Foreground(colDim)
+	activeWarnStyle     = lipgloss.NewStyle().Bold(true).Foreground(colRed)
+	activeErrStyle      = lipgloss.NewStyle().Foreground(colRed)
 )
 
 // lockCell summarizes a process's place in a blocking chain

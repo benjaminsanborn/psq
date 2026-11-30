@@ -17,22 +17,79 @@ func (m *Model) View() string {
 		return "Getting ready..."
 	}
 
-	return zone.Scan(m.viewport.View())
+	return zone.Scan(m.viewport.View() + "\n" + m.footerView())
+}
+
+// footerHeight is the number of rows the pinned key-hint footer takes
+const footerHeight = 1
+
+// footerView is the key-hint line pinned below the scrolling content
+func (m *Model) footerView() string {
+	var hints [][2]string
+	switch {
+	case m.editMode:
+		hints = [][2]string{{"tab", "next field"}, {"ctrl+s", "save"}, {"esc", "cancel"}}
+	case m.searchMode:
+		hints = [][2]string{{"↑/↓", "select"}, {"enter", "open"}, {"esc", "cancel"}}
+	case m.showHelp:
+		hints = [][2]string{{"?", "close help"}, {"q", "quit"}}
+	default:
+		hints = [][2]string{{"?", "help"}, {"←/→", "tabs"}}
+		if m.selected < len(m.queries) {
+			if name := m.queries[m.selected].Name; IsHomeTab(name) || IsActiveTab(name) {
+				hints = append(hints, [2]string{"b", "lock tree"})
+			}
+		}
+		if m.paused {
+			hints = append(hints, [2]string{"p", "resume"})
+		} else {
+			hints = append(hints, [2]string{"p", "pause"})
+		}
+		hints = append(hints, [2]string{"q", "quit"})
+	}
+	parts := make([]string, len(hints))
+	for i, h := range hints {
+		parts[i] = stKey.Render(h[0]) + " " + stDim.Render(h[1])
+	}
+	return truncate("  "+strings.Join(parts, "    "), m.width)
+}
+
+// headerView is the top bar: service and connection on the left, refresh
+// state on the right
+func (m *Model) headerView() string {
+	bg := lipgloss.NewStyle().Background(colHeaderBg)
+	on := func(st lipgloss.Style) lipgloss.Style { return st.Background(colHeaderBg) }
+
+	left := on(lipgloss.NewStyle().Bold(true).Foreground(colBlue)).Render(" psq") +
+		bg.Render(" ") + on(lipgloss.NewStyle().Bold(true).Foreground(colBright)).Render(m.service)
+	if m.connInfo != "" {
+		left += bg.Render("  ") + on(stDim).Render(m.connInfo)
+	}
+
+	dot, dotColor := "●", colGreen
+	switch {
+	case m.paused:
+		dot, dotColor = "⏸", colGold
+	case m.currentInterval() == 0:
+		dot, dotColor = "○", colDim
+	case m.err != "":
+		dotColor = colRed
+	}
+	right := on(fg(dotColor)).Render(dot) + bg.Render(" ") + on(stBright).Render(m.refreshStatus()) + bg.Render(" ")
+
+	width := m.width - 2
+	gap := width - lipgloss.Width(left) - lipgloss.Width(right)
+	if gap < 2 {
+		right = ""
+		gap = max(width-lipgloss.Width(left), 0)
+	}
+	return " " + left + bg.Render(strings.Repeat(" ", gap)) + right
 }
 
 func (m *Model) updateContent() {
 	var content string
 
-	// Header section
-	content += " " + lipgloss.NewStyle().
-		Bold(true).
-		Foreground(lipgloss.Color("86")).
-		Render("psq@") +
-		lipgloss.NewStyle().
-			Bold(true).
-			Foreground(lipgloss.Color("201")).
-			Render(m.service) +
-		"  " + lipgloss.NewStyle().Foreground(lipgloss.Color("244")).Render(m.refreshStatus())
+	content += m.headerView()
 
 	// Show help if requested
 	if m.showHelp {
@@ -49,9 +106,7 @@ func (m *Model) updateContent() {
 		content += m.renderNormalMode()
 	}
 
-	content += "\n" + lipgloss.NewStyle().
-		Foreground(lipgloss.Color("240")).
-		Render(strings.Repeat("─", m.width)) + "\n"
+	content += "\n " + fg(colBorder).Render(strings.Repeat("─", max(m.width-2, 0))) + "\n"
 
 	// Results section
 	if m.err != "" {
@@ -97,7 +152,7 @@ func (m *Model) renderSearchMode() string {
 }
 
 func (m *Model) renderEditMode() string {
-	content := ": Tab to switch fields, Ctrl+S to save, Ctrl+D to delete, Esc to cancel\n\n"
+	content := "\n\n " + stDim.Render("Tab to switch fields, Ctrl+S to save, Ctrl+D to delete, Esc to cancel") + "\n\n"
 
 	// Query editor
 	editorTitle := "Edit Query"
@@ -157,42 +212,22 @@ func (m *Model) renderEditMode() string {
 }
 
 func (m *Model) renderNormalMode() string {
-	content := lipgloss.NewStyle().Foreground(lipgloss.Color("240")).Render(": Press ? for help\n")
+	selectedStyle := lipgloss.NewStyle().Bold(true).Foreground(colTabFg).Background(colBlue).Padding(0, 1)
+	tabStyle := lipgloss.NewStyle().Foreground(colText).Padding(0, 1)
 
-	// Query list
-	content += "\n "
+	content := "\n\n "
 	for i, query := range m.queries {
-		var queryText string
+		style := tabStyle
 		if i == m.selected {
-			style := lipgloss.NewStyle().
-				Bold(true).
-				Foreground(lipgloss.Color("86")).
-				Background(lipgloss.Color("235"))
-
-			// Add italics for temporary queries
-			if m.isTemporaryQuery(query.Name) {
-				style = style.Italic(true)
-			}
-
-			queryText = style.Render(query.Name)
-		} else {
-			// Non-selected queries: subtle background and padding to show they're clickable
-			baseStyle := lipgloss.NewStyle().
-				Background(lipgloss.Color("238")).
-				Foreground(lipgloss.Color("252"))
-
-			if m.isTemporaryQuery(query.Name) {
-				baseStyle = baseStyle.Italic(true)
-			}
-
-			queryText = baseStyle.Render(query.Name)
+			style = selectedStyle
 		}
-
+		if m.isTemporaryQuery(query.Name) {
+			style = style.Italic(true)
+		}
 		// Wrap in bubblezone mark for clickability
-		content += zone.Mark(fmt.Sprintf("query_%d", i), queryText)
-
+		content += zone.Mark(fmt.Sprintf("query_%d", i), style.Render(query.Name))
 		if i < len(m.queries)-1 {
-			content += " "
+			content += "  "
 		}
 	}
 	return content
@@ -276,11 +311,11 @@ func (m *Model) customHelpView() string {
 func (m *Model) refreshStatus() string {
 	switch {
 	case m.paused:
-		return "⏸ paused (p to resume)"
+		return "paused (p to resume)"
 	case m.currentInterval() == 0:
-		return "↻ manual (r to refresh)"
+		return "manual (r to refresh)"
 	}
-	status := "↻ every " + formatWindow(m.currentInterval())
+	status := "every " + formatWindow(m.currentInterval())
 	if m.lastQuery.RefreshSeconds != nil {
 		status += " (set on this query)"
 	}

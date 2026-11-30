@@ -301,14 +301,14 @@ func renderTable(columns []string, allRows [][]string) string {
 
 	headerStyle := lipgloss.NewStyle().
 		Bold(true).
-		Foreground(lipgloss.Color("#FFFFFF")).
-		Background(lipgloss.Color("#7C3AED"))
+		Foreground(colBlue).
+		Background(colHeaderBg)
 
 	rowStyle := lipgloss.NewStyle().
-		Foreground(lipgloss.Color("252"))
+		Foreground(colText)
 
 	dimStyle := lipgloss.NewStyle().
-		Foreground(lipgloss.Color("240"))
+		Foreground(colDim)
 
 	var b strings.Builder
 

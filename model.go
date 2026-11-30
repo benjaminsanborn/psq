@@ -26,6 +26,7 @@ type Model struct {
 	width             int
 	height            int
 	service           string
+	connInfo          string  // user@host:port shown in the header
 	db                *sql.DB // persistent database connection
 	lastQuery         Query
 	viewport          viewport.Model
@@ -83,7 +84,7 @@ func NewModel(service string) *Model {
 			err:           fmt.Sprintf("Failed to load queries: %v", err),
 			service:       service,
 			ready:         false,
-			sparklineData: NewSparklineData(60),
+			sparklineData: NewSparklineData(200),
 		}
 	}
 
@@ -115,7 +116,7 @@ func NewModel(service string) *Model {
 			editMode:        false,
 			help:            help.New(),
 			showHelp:        false,
-			sparklineData:   NewSparklineData(60),
+			sparklineData:   NewSparklineData(200),
 			lastCommits:     0,
 		}
 	}
@@ -127,6 +128,7 @@ func NewModel(service string) *Model {
 		selected:        0,
 		results:         "Select a query to run...",
 		service:         service,
+		connInfo:        connInfoFor(service),
 		db:              db,
 		ready:           false,
 		searchMode:      false,
@@ -135,7 +137,7 @@ func NewModel(service string) *Model {
 		editMode:        false,
 		help:            help.New(),
 		showHelp:        false,
-		sparklineData:   NewSparklineData(60), // Keep 60 data points (1 minute at 1 second intervals)
+		sparklineData:   NewSparklineData(200), // enough history to fill a wide Transactions/sec chart
 		lastCommits:     0,
 	}
 }
@@ -323,4 +325,20 @@ func (m *Model) filterQueries() {
 	if m.selected >= len(m.filteredQueries) {
 		m.selected = 0
 	}
+}
+
+// connInfoFor describes where a service connects, as user@host:port
+func connInfoFor(service string) string {
+	cfg, err := getDBConfig(service)
+	if err != nil || cfg.Host == "" {
+		return ""
+	}
+	info := cfg.Host
+	if cfg.Port != "" {
+		info += ":" + cfg.Port
+	}
+	if cfg.User != "" {
+		info = cfg.User + "@" + info
+	}
+	return info
 }
