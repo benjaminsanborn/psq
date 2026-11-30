@@ -1,3 +1,10 @@
+# [1.12.0](https://github.com/benjaminsanborn/psq/compare/v1.11.0...v1.12.0) (2026-11-30)
+
+
+### Features
+
+* **ui:** redesign the Home dashboard and app chrome ([65b5023](https://github.com/benjaminsanborn/psq/commit/65b50237b73f90b957760d22a19357780dcd6323))
+
 # [1.11.0](https://github.com/benjaminsanborn/psq/compare/v1.10.2...v1.11.0) (2026-11-06)
 
 
